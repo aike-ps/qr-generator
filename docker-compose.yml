@@ -1,0 +1,28 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr_generator_php
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - qr_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: qr_generator_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - qr_network
+
+networks:
+  qr_network:
+    driver: bridge
+

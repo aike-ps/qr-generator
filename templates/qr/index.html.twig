@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Генератор QR-кодов{% endblock %}
+
+{% block body %}
+    <h1>🔲 Генератор QR-кодов</h1>
+
+    <div class="info">
+        💡 Введите текст или ссылку для генерации QR-кода. Стандартный размер: 500x500 пикселей.
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ path('app_home') }}" id="qrForm">
+        <div class="form-group">
+            <label for="text">Текст или ссылка:</label>
+            <input 
+                type="text" 
+                id="text" 
+                name="text" 
+                placeholder="https://example.com или любой текст"
+                value="{{ app.request.request.get('text') }}"
+                required
+            >
+        </div>
+        <button type="submit" class="btn">Сгенерировать QR-код</button>
+    </form>
+
+    {% if qrCodeData %}
+        <div id="qrModal" class="modal show">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2>Ваш QR-код готов!</h2>
+                <img src="{{ qrCodeData }}" alt="QR Code" class="qr-image" id="qrImage">
+                <br>
+                <a href="{{ qrCodeData }}" download="qrcode.png" class="download-btn">Скачать PNG</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block modals %}
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Ваш QR-код готов!</h2>
+            <img src="" alt="QR Code" class="qr-image" id="qrImage">
+            <br>
+            <a href="#" download="qrcode.png" class="download-btn" id="downloadLink">Скачать PNG</a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        function closeModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('show');
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('qrModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Закрытие модального окна по Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // AJAX отправка формы (опционально, для улучшения UX)
+        document.getElementById('qrForm')?.addEventListener('submit', function(e) {
+            const form = this;
+            const formData = new FormData(form);
+            const text = formData.get('text');
+            
+            if (!text || text.trim() === '') {
+                return; // Позволяем стандартную валидацию
+            }
+
+            // Можно добавить AJAX здесь для более плавной работы
+            // Но пока оставим стандартную отправку формы
+        });
+    </script>
+{% endblock %}
+
